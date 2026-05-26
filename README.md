@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CollegeFinder
 
-## Getting Started
+A production-oriented College Discovery Platform MVP built with Next.js App Router, TypeScript, TailwindCSS, Prisma, PostgreSQL, and Clerk.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- College listing with search, filters, pagination, loading UI, and empty states
+- College detail pages with overview, fees, rating, placements, and save action
+- Compare page for 2-3 colleges with duplicate selection prevention
+- Clerk authentication with protected saved colleges
+- Prisma-backed data access with Zod validation and safe server-side actions
+- Seed data with realistic Indian colleges
+
+## Tech Stack
+
+- Next.js 16 App Router
+- React 19
+- TypeScript
+- TailwindCSS 4
+- Prisma ORM
+- PostgreSQL, recommended with Neon
+- Clerk Authentication
+- Vercel deployment
+
+## Architecture
+
+```txt
+app/                  App Router pages, loading states, auth routes
+components/ui/        Small reusable UI primitives
+components/colleges/  Listing, filters, cards, save button
+components/compare/   Compare selector and table
+components/layout/    Shared header
+lib/                  Prisma client, utilities, Zod schemas
+actions/              Server-side queries and protected mutations
+types/                Shared TypeScript types
+prisma/               Schema and seed data
+proxy.ts              Clerk route protection, formerly middleware.ts in older Next.js versions
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app keeps most data fetching in server components and server-side modules. Client components are only used where browser interaction is needed: debounced search filters, compare selection, and saving colleges.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy `.env.example` to `.env` and fill in real values:
 
-## Learn More
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST.neon.tech/DB?sslmode=require"
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
+CLERK_SECRET_KEY="sk_test_..."
+NEXT_PUBLIC_CLERK_SIGN_IN_URL="/sign-in"
+NEXT_PUBLIC_CLERK_SIGN_UP_URL="/sign-up"
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL="/"
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL="/"
+```
 
-To learn more about Next.js, take a look at the following resources:
+Do not commit real Clerk or database secrets.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Local Setup
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
+npm run dev
+```
 
-## Deploy on Vercel
+Open `http://localhost:3000`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```powershell
+npm.cmd run dev
+```
+
+## Database
+
+The Prisma schema includes:
+
+- `User`: stores Clerk-linked user records
+- `College`: stores searchable college data
+- `SavedCollege`: join table for saved colleges with cascading deletes
+
+Useful indexes are included for common filters: location, fees, rating, name, and saved college lookups.
+
+## Deployment
+
+1. Create a Neon PostgreSQL database.
+2. Add the environment variables in Vercel Project Settings.
+3. Deploy the repository to Vercel.
+4. Run the production migration:
+
+```bash
+npx prisma migrate deploy
+```
+
+5. Seed the database if needed:
+
+```bash
+npm run prisma:seed
+```
+
+The `postinstall` script runs `prisma generate`, which keeps Vercel builds compatible with Prisma Client.
+
+## Quality Checks
+
+```bash
+npm run lint
+npm run build
+```
+
+For local build verification without real services, dummy-shaped Clerk keys are enough for compilation, but real keys are required to use authentication.

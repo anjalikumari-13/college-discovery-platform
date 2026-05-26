@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  clerkId       String         @unique
+  email         String
+  name          String?
+  createdAt     DateTime       @default(now())
+  savedColleges SavedCollege[]
+
+  @@index([email])
+}
+
+model College {
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  location      String
+  fees          Int
+  rating        Float
+  placements    String
+  description   String
+  imageUrl      String?
+  createdAt     DateTime       @default(now())
+  savedColleges SavedCollege[]
+
+  @@index([location])
+  @@index([fees])
+  @@index([rating])
+  @@index([name])
+}
+
+model SavedCollege {
+  id        String   @id @default(cuid())
+  userId    String
+  collegeId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  college College @relation(fields: [collegeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, collegeId])
+  @@index([userId])
+  @@index([collegeId])
+}
